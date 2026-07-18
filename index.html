@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Senhas</title>
+    <style>
+        * { box-sizing: border-box; font-family: sans-serif; margin: 0; padding: 0; }
+        body { background-color: #f4f4f9; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .container { background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        h2 { margin-bottom: 20px; color: #333; }
+        .display-box { position: relative; background: #eee; padding: 10px; border-radius: 4px; margin-bottom: 20px; display: flex; align-items: center; }
+        #password { border: none; background: transparent; font-size: 18px; width: 100%; color: #333; text-align: center; outline: none; }
+        button { background-color: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-size: 16px; width: 100%; margin-top: 10px; transition: 0.3s; }
+        button:hover { background-color: #0056b3; }
+        button.copied { background-color: #28a745; }
+        .options { margin: 15px 0; text-align: left; }
+        .options label { display: flex; align-items: center; margin-bottom: 8px; font-size: 14px; color: #555; }
+        .options input[type="checkbox"] { margin-right: 10px; }
+        .length-box { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+        .length-box input { width: 60px; padding: 5px; text-align: center; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Gerador de Senhas</h2>
+        
+        <div class="display-box">
+            <input type="text" id="password" readonly placeholder="Sua senha">
+        </div>
+
+        <div class="length-box">
+            <label for="length">Tamanho:</label>
+            <input type="number" id="length" min="4" max="32" value="12">
+        </div>
+
+        <div class="options">
+            <label><input type="checkbox" id="uppercase" checked> Incluir maiúsculas</label>
+            <label><input type="checkbox" id="lowercase" checked> Incluir minúsculas</label>
+            <label><input type="checkbox" id="numbers" checked> Incluir números</label>
+            <label><input type="checkbox" id="symbols" checked> Incluir símbolos</label>
+        </div>
+
+        <button id="generate">Gerar Senha</button>
+        <button id="copy">Copiar Senha</button>
+    </div>
+
+    <script>
+        const passwordDisplay = document.getElementById('password');
+        const lengthInput = document.getElementById('length');
+        const uppercaseCheck = document.getElementById('uppercase');
+        const lowercaseCheck = document.getElementById('lowercase');
+        const numbersCheck = document.getElementById('numbers');
+        const symbolsCheck = document.getElementById('symbols');
+        const generateBtn = document.getElementById('generate');
+        const copyBtn = document.getElementById('copy');
+
+        const charsUpper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const charsLower = 'abcdefghijklmnopqrstuvwxyz';
+        const charsNumbers = '0123456789';
+        const charsSymbols = '!@#$%^&*()_+~|}{[]:;?><,./-=';
+
+        function generatePassword() {
+            let characters = '';
+            if (uppercaseCheck.checked) characters += charsUpper;
+            if (lowercaseCheck.checked) characters += charsLower;
+            if (numbersCheck.checked) characters += charsNumbers;
+            if (symbolsCheck.checked) characters += charsSymbols;
+
+            let length = parseInt(lengthInput.value);
+            let password = '';
+
+            if (characters === '') {
+                alert('Selecione pelo menos um tipo de caractere!');
+                return;
+            }
+
+            // Utilizando o método seguro de criptografia do navegador
+            const array = new Uint32Array(length);
+            window.crypto.getRandomValues(array);
+
+            for (let i = 0; i < length; i++) {
+                password += characters[array[i] % characters.length];
+            }
+
+            passwordDisplay.value = password;
+            copyBtn.textContent = 'Copiar Senha';
+            copyBtn.style.backgroundColor = '#007bff';
+        }
+
+        function copyToClipboard() {
+            if (!passwordDisplay.value) return;
+            
+            navigator.clipboard.writeText(passwordDisplay.value);
+            copyBtn.textContent = 'Copiado!';
+            copyBtn.style.backgroundColor = '#28a745';
+        }
+
+        generateBtn.addEventListener('click', generatePassword);
+        copyBtn.addEventListener('click', copyToClipboard);
+
+        // Gerar uma senha automaticamente ao carregar a página
+        generatePassword();
+    </script>
+</body>
+</html>
